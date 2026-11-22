@@ -766,13 +766,14 @@ class TrapezoidalProfile:
                 pddk = a
             elif tk <= (T - tb):
                 # linear motion
-                pk = (qf + q0 - V * T) / 2 + V * tk
+                pk = q0 + V * (tk - tb / 2)
                 pdk = V
                 pddk = 0.0
             elif tk <= T:
-                # final blend
-                pk = qf - a / 2 * T**2 + a * T * tk - a / 2 * tk**2
-                pdk = a * T - a * tk
+                # final blend, expressed in time remaining to avoid cancellation
+                remaining = T - tk
+                pk = qf - a / 2 * remaining**2
+                pdk = a * remaining
                 pddk = -a
             else:
                 pk, pdk, pddk = qf, 0.0, 0.0
