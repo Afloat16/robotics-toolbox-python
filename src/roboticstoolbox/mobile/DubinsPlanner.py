@@ -251,6 +251,8 @@ def generate_local_course(
     ll = 0.0
 
     for m, l, i in zip(mode, lengths, range(len(mode))):
+        if l == 0.0:
+            continue
         if l > 0.0:
             d = step_size
         else:
