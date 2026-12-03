@@ -491,9 +491,7 @@ class ParticleFilter:
         nframes = round(T / self.robot.dt)
         anim = animation.FuncAnimation(
             fig=fig,
-            # func=lambda i: self._step(animate=True, pause=False),
-            # init_func=lambda: self._init(animate=True),
-            func=lambda i: self._step(),
+            func=lambda i: self._step(animate=True),
             init_func=lambda: self._init(x0=x0, ax=ax, animate=True),
             frames=nframes,
             interval=self.robot.dt * 1000,
@@ -561,8 +559,11 @@ class ParticleFilter:
         #     # anim.add()
         # # anim.close()
 
-    def _step(self) -> None:
+    def _step(self, animate: bool = False) -> None:
         """Advance the simulation and estimate the current particle cloud.
+
+        :param animate: update the particle artist for an animation frame,
+            independently of the constructor's live-animation preference
 
         Heading uses the circular mean and circular standard deviation.
         The moments describe the equally weighted cloud after resampling,
@@ -598,7 +599,7 @@ class ParticleFilter:
         # display the updated particles
         # set(self.h, 'Xdata', self.x(:,1), 'Ydata', self.x(:,2), 'Zdata', self.x(:,3))
 
-        if self._animate:
+        if self._animate or animate:
             self.h.set_xdata(self.x[:, 0])
             self.h.set_ydata(self.x[:, 1])
 

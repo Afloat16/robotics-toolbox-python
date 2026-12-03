@@ -5,11 +5,12 @@ matplotlib.use("Agg")
 
 import numpy as np
 import pytest
+from PIL import Image
 
 import roboticstoolbox as rtb
 
 
-def _filter(verbose: bool = False) -> rtb.ParticleFilter:
+def _filter(verbose: bool = False, *, animate: bool = False) -> rtb.ParticleFilter:
     robot = rtb.Bicycle(workspace=10, dt=0.1)
     robot.control = rtb.RandomPath(workspace=10, seed=0)
     landmarks = rtb.LandmarkMap(5, workspace=10, seed=0)
@@ -24,6 +25,7 @@ def _filter(verbose: bool = False) -> rtb.ParticleFilter:
         nparticles=50,
         verbose=verbose,
         seed=0,
+        animate=animate,
     )
 
 
@@ -80,11 +82,18 @@ def test_a_file_format_needs_a_file_name(format: str) -> None:
         _filter().run_animation(T=0.5, format=format)
 
 
-def test_gif_is_written(tmp_path) -> None:
+@pytest.mark.parametrize("animate", [False, True])
+def test_gif_is_written(tmp_path, animate: bool) -> None:
     # used self.dt, which does not exist, so this raised AttributeError
     out = tmp_path / "pf.gif"
-    _filter().run_animation(T=0.5, format="gif", file=str(out))
+    pf = _filter(animate=animate)
+    pf.run_animation(T=0.5, format="gif", file=str(out))
     assert out.stat().st_size > 0
+    with Image.open(out) as gif:
+        assert gif.n_frames == 5
+    np.testing.assert_array_equal(pf.h.get_xdata(), pf.x[:, 0])
+    np.testing.assert_array_equal(pf.h.get_ydata(), pf.x[:, 1])
+    assert pf._animate is animate
 
 
 def test_unknown_format_is_an_error() -> None:
