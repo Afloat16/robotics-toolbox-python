@@ -187,7 +187,7 @@ newton_euler (
 			 * calculate omega[j]
 			 */
 			if (j == 0)
-				*(OMEGA(j)) = qdv;
+				*(OMEGA(j)) = zero;
 			else
 				rot_trans_vect_mult (OMEGA(j), ROT(j), OMEGA(j-1));
 
@@ -195,7 +195,7 @@ newton_euler (
 			 * calculate alpha[j] 
 			 */
 			if (j == 0)
-				*(OMEGADOT(j)) = qddv;
+				*(OMEGADOT(j)) = zero;
 			else
 				rot_trans_vect_mult (OMEGADOT(j), ROT(j), OMEGADOT(j-1));
 
@@ -203,7 +203,8 @@ newton_euler (
 			 * compute acc[j]
 			 */
 			if (j == 0) {
-				*ACC(j) = *robot->gravity;
+				rot_trans_vect_mult(ACC(j), ROT(j), robot->gravity);
+				vect_add(ACC(j), ACC(j), &qddv);
 			} else {
 				vect_cross(&t1, OMEGADOT(j-1), PSTAR(j));
 
@@ -310,8 +311,8 @@ newton_euler (
 			 * compute acc[j]
 			 */
 			if (j == 0) {
-				vect_add(&qddv, &qddv, robot->gravity);
-				rot_trans_vect_mult(ACC(j), ROT(j), &qddv);
+				vect_add(&t1, &qddv, robot->gravity);
+				rot_trans_vect_mult(ACC(j), ROT(j), &t1);
 			} else {
 				vect_add(&t1, &qddv, ACC(j-1));
 				rot_trans_vect_mult(ACC(j), ROT(j), &t1);
