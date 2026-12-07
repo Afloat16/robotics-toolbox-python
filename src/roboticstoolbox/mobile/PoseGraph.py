@@ -704,8 +704,8 @@ class PoseGraph:
         """
         One iteration of pose graph optimization
 
-        :return: total cost, the sum of squared errors of all the edges, before
-            the poses are updated
+        :return: total cost, the sum of the information-weighted squared errors
+            of all the edges, before the poses are updated
 
         If the graph is ``verbose`` the cost and the time taken are printed.
 
@@ -762,7 +762,7 @@ class PoseGraph:
             b[islice, 0] += bi
             b[jslice, 0] += bj
 
-            etotal += np.inner(e, e)
+            etotal += e @ omega @ e
 
         # Relative constraints leave a global translation and rotation free.
         # Anchor the first pose by adding an identity block to its diagonal.

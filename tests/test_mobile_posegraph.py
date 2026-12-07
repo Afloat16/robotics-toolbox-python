@@ -161,6 +161,35 @@ class TestVerbose(unittest.TestCase):
 
 
 class TestOptimize(unittest.TestCase):
+    def test_cost_uses_the_information_matrix(self) -> None:
+        path = write(
+            "VERTEX_SE2 0 0 0 0\nVERTEX_SE2 1 2 3 0.5\n"
+            "EDGE_SE2 0 1 1 1 0 4 1 0.5 3 0.25 2\n"
+        )
+        pg = quiet(PoseGraph, path)
+        # Residual [1, 2, 0.5]: diagonal terms contribute 16.5 and
+        # the three correlated pairs contribute 4, 0.5 and 0.5.
+        self.assertAlmostEqual(pg.linearize_and_solve(), 21.5)
+
+    def test_optimize_uses_weighted_convergence(self) -> None:
+        path = write(
+            "VERTEX_SE2 0 0 0 0\n"
+            "VERTEX_SE2 1 0.34 -0.27 0.06\n"
+            "VERTEX_SE2 2 2.29 -0.20 0.10\n"
+            "EDGE_SE2 0 1 0.58 -0.39 -0.09 100 0 0 10 0 10\n"
+            "EDGE_SE2 1 2 2.18 -0.19 0.12 100 0 0 1 0 1\n"
+            "EDGE_SE2 0 2 2.04 -0.09 0.01 10 0 0 100 0 100\n"
+        )
+        pg = quiet(PoseGraph, path)
+        pg.optimize(iterations=20)
+        # Anisotropic odometry and a loop closure can increase the unweighted
+        # error while the information-weighted objective is still decreasing.
+        cost = 0.0
+        for edge in pg.graph.edges():
+            error, _, _ = edge.linear_factors()
+            cost += error @ edge.info @ error
+        self.assertLess(cost, 4.0)
+
     def test_landmarks_are_not_supported(self):
         path = write(
             "VERTEX_SE2 1 0 0 0\nVERTEX_SE2 2 1 0 0\nVERTEX_XY 3 2 2\n"

@@ -29,7 +29,7 @@ def dense_system(pg: PoseGraph) -> tuple[NDArray, NDArray, float]:
     Assemble the original dense normal equations as a reference
 
     :param pg: pose graph at the current iteration
-    :returns: system matrix, right-hand side and total edge error
+    :returns: system matrix, right-hand side and total weighted edge error
     """
     H = np.zeros((3 * pg.graph.n, 3 * pg.graph.n))
     b = np.zeros((3 * pg.graph.n, 1))
@@ -46,7 +46,7 @@ def dense_system(pg: PoseGraph) -> tuple[NDArray, NDArray, float]:
         H[sj, si] += Hij.T
         b[si, 0] += -A.T @ omega @ e
         b[sj, 0] += -B.T @ omega @ e
-        energy += np.inner(e, e)
+        energy += e @ omega @ e
     H[:3, :3] += np.eye(3)
     return H, b, energy
 
